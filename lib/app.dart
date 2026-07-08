@@ -15,7 +15,7 @@ class LaundryKasirApp extends StatelessWidget {
       providers: [ChangeNotifierProvider(create: (_) => AuthService())],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'LaundryKasir Pro',
+        title: 'Ngelaundryuk',
         theme: AppTheme.light,
         routes: {
           SplashScreen.routeName: (_) => const SplashScreen(),

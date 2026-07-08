@@ -43,7 +43,7 @@ class InvoicePreview extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      settings['store_name'] ?? 'LaundryKasir Pro',
+                      settings['store_name'] ?? 'Ngelaundryuk',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),

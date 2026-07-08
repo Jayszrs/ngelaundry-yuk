@@ -83,7 +83,7 @@ class SeedData {
     }
 
     final settings = {
-      'store_name': 'LaundryKasir Pro',
+      'store_name': 'Ngelaundryuk',
       'store_address': 'Jl. Contoh Laundry No. 10, Bekasi',
       'store_phone': '0812-0000-0000',
       'store_email': '',

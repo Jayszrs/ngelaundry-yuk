@@ -1,5 +1,5 @@
 class AppConstants {
-  static const appName = 'LaundryKasir Pro';
+  static const appName = 'Ngelaundryuk';
   static const adminRole = 'admin';
   static const cashierRole = 'cashier';
 
