@@ -5,9 +5,36 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "LaundryUK Staff (admin + kasir)",
+            "name": "LaundryUK Staff - HP USB",
             "request": "launch",
             "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/main.dart",
+            "deviceId": "fbb46106",
+            "toolArgs": [
+                "--flavor",
+                "staff",
+                "--dart-define=APP_AUDIENCE=staff"
+            ]
+        },
+        {
+            "name": "LaundryUK User - HP USB",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/main.dart",
+            "deviceId": "fbb46106",
+            "toolArgs": [
+                "--flavor",
+                "user",
+                "--dart-define=APP_AUDIENCE=user"
+            ]
+        },
+        {
+            "name": "LaundryUK Staff - Emulator",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
             "program": "lib/main.dart",
             "deviceId": "emulator-5554",
             "toolArgs": [
@@ -17,9 +44,10 @@
             ]
         },
         {
-            "name": "LaundryUK User",
+            "name": "LaundryUK User - Emulator",
             "request": "launch",
             "type": "dart",
+            "flutterMode": "debug",
             "program": "lib/main.dart",
             "deviceId": "emulator-5554",
             "toolArgs": [
@@ -27,18 +55,6 @@
                 "user",
                 "--dart-define=APP_AUDIENCE=user"
             ]
-        },
-        {
-            "name": "sqllitemobile (profile mode)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "sqllitemobile (release mode)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
         }
     ]
 }

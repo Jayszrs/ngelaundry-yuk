@@ -17,76 +17,14 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
   final _repository = ServiceRepository();
 
   Future<void> _openForm(ServiceCategoryModel? category) async {
-    final name = TextEditingController(text: category?.name ?? '');
-    final description = TextEditingController(
-      text: category?.description ?? '',
-    );
-    var active = category?.isActive ?? true;
-    final formKey = GlobalKey<FormState>();
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(category == null ? 'Tambah Kategori' : 'Edit Kategori'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppTextField(
-                    controller: name,
-                    label: 'Nama kategori',
-                    validator: (value) => (value ?? '').trim().isEmpty
-                        ? 'Nama wajib diisi'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  AppTextField(
-                    controller: description,
-                    label: 'Deskripsi',
-                    maxLines: 2,
-                  ),
-                  SwitchListTile(
-                    value: active,
-                    onChanged: (value) => setDialogState(() => active = value),
-                    title: const Text('Kategori aktif'),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
-                final now = DateTime.now();
-                await _repository.saveCategory(
-                  ServiceCategoryModel(
-                    id: category?.id,
-                    name: name.text.trim(),
-                    description: description.text.trim(),
-                    isActive: active,
-                    createdAt: category?.createdAt ?? now,
-                    updatedAt: now,
-                  ),
-                );
-                if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) =>
+          _CategoryFormDialog(repository: _repository, category: category),
     );
-    name.dispose();
-    description.dispose();
-    if (saved == true && mounted) setState(() {});
+    if (saved != true || !mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) setState(() {});
   }
 
   @override
@@ -131,6 +69,112 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _CategoryFormDialog extends StatefulWidget {
+  const _CategoryFormDialog({required this.repository, required this.category});
+
+  final ServiceRepository repository;
+  final ServiceCategoryModel? category;
+
+  @override
+  State<_CategoryFormDialog> createState() => _CategoryFormDialogState();
+}
+
+class _CategoryFormDialogState extends State<_CategoryFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
+  late final TextEditingController _description;
+  late bool _active;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final category = widget.category;
+    _name = TextEditingController(text: category?.name ?? '');
+    _description = TextEditingController(text: category?.description ?? '');
+    _active = category?.isActive ?? true;
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final now = DateTime.now();
+    await widget.repository.saveCategory(
+      ServiceCategoryModel(
+        id: widget.category?.id,
+        name: _name.text.trim(),
+        description: _description.text.trim(),
+        isActive: _active,
+        createdAt: widget.category?.createdAt ?? now,
+        updatedAt: now,
+      ),
+    );
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.category == null ? 'Tambah Kategori' : 'Edit Kategori',
+      ),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                controller: _name,
+                label: 'Nama kategori',
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                controller: _description,
+                label: 'Deskripsi',
+                maxLines: 2,
+              ),
+              SwitchListTile(
+                value: _active,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _active = value),
+                title: const Text('Kategori aktif'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Simpan'),
+        ),
+      ],
     );
   }
 }
