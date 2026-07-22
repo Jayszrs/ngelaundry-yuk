@@ -69,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     final role = auth.currentUser?.role;
     final wrongApp =
+        (AppVariant.isAdminApp && role != AppConstants.adminRole) ||
         (AppVariant.isUserApp && role != AppConstants.userRole) ||
         (AppVariant.isStaffApp && role == AppConstants.userRole);
     if (wrongApp) {
@@ -77,7 +78,9 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppVariant.isUserApp
+            AppVariant.isAdminApp
+                ? 'Aplikasi ini khusus admin.'
+                : AppVariant.isUserApp
                 ? 'Aplikasi ini khusus user.'
                 : 'Aplikasi ini khusus admin dan kasir.',
           ),
@@ -90,11 +93,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _goToHome() {
     final role = context.read<AuthService>().currentUser?.role;
-    final destination = switch (role) {
-      AppConstants.adminRole => const AdminDashboardScreen(),
-      AppConstants.userRole => const UserHomeScreen(),
-      _ => const CashierHome(),
-    };
+    final destination = AppVariant.isAdminApp
+        ? const AdminDashboardScreen()
+        : switch (role) {
+            AppConstants.adminRole => const AdminDashboardScreen(),
+            AppConstants.userRole => const UserHomeScreen(),
+            _ => const CashierHome(),
+          };
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => destination),
@@ -133,7 +138,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     if (AppVariant.isUserApp && !_showUserAuth) return _buildUserOnboarding();
-    return AppVariant.isStaffApp ? _buildStaffLogin() : _buildUserAuth();
+    return (AppVariant.isStaffApp || AppVariant.isAdminApp)
+        ? _buildStaffLogin()
+        : _buildUserAuth();
   }
 
   Widget _buildStaffLogin() {
@@ -433,8 +440,10 @@ class _StaffIntro extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Admin memantau transaksi dan laporan. Kasir mengelola order, pembayaran, jemput, dan status cucian harian.',
+          Text(
+            AppVariant.isAdminApp
+                ? 'Admin memantau transaksi, layanan, user, kategori, dan laporan operasional laundry.'
+                : 'Admin memantau transaksi dan laporan. Kasir mengelola order, pembayaran, jemput, dan status cucian harian.',
             style: TextStyle(color: AppColors.mutedText, height: 1.4),
           ),
           const SizedBox(height: 18),
@@ -444,12 +453,14 @@ class _StaffIntro extends StatelessWidget {
             body: 'Kelola layanan, kategori, user, transaksi, dan laporan.',
           ),
           const SizedBox(height: 12),
-          const _FeatureLine(
-            icon: Icons.point_of_sale_outlined,
-            title: 'Kasir',
-            body: 'Terima order, proses jemput, catat bayar, cetak invoice.',
-          ),
-          const SizedBox(height: 12),
+          if (!AppVariant.isAdminApp) ...[
+            const _FeatureLine(
+              icon: Icons.point_of_sale_outlined,
+              title: 'Kasir',
+              body: 'Terima order, proses jemput, catat bayar, cetak invoice.',
+            ),
+            const SizedBox(height: 12),
+          ],
           const _FeatureLine(
             icon: Icons.insights_outlined,
             title: 'Monitoring',
@@ -486,7 +497,7 @@ class _StaffLoginCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Masuk Staff',
+              AppVariant.isAdminApp ? 'Masuk Admin' : 'Masuk Staff',
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -494,7 +505,9 @@ class _StaffLoginCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Khusus admin dan kasir LaundryUK.',
+              AppVariant.isAdminApp
+                  ? 'Khusus admin LaundryUK.'
+                  : 'Khusus admin dan kasir LaundryUK.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.mutedText),
             ),
@@ -513,14 +526,16 @@ class _StaffLoginCard extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             AppButton(
-              label: 'Login Staf',
+              label: AppVariant.isAdminApp ? 'Login Admin' : 'Login Staf',
               icon: Icons.login,
               isLoading: loading,
               onPressed: onSubmit,
             ),
             const SizedBox(height: 14),
             const Text(
-              'Default admin: admin / admin123\nDefault kasir: kasir / kasir123',
+              AppVariant.isAdminApp
+                  ? 'Default admin: admin / admin123'
+                  : 'Default admin: admin / admin123\nDefault kasir: kasir / kasir123',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: AppColors.mutedText),
             ),

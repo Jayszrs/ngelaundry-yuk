@@ -33,6 +33,11 @@ android {
 
     flavorDimensions += "audience"
     productFlavors {
+        create("admin") {
+            dimension = "audience"
+            applicationIdSuffix = ".admin"
+            manifestPlaceholders["appLabel"] = "LaundryUK Admin"
+        }
         create("staff") {
             dimension = "audience"
             applicationIdSuffix = ".staff"
