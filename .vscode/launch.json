@@ -5,9 +5,28 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "sqllitemobile",
+            "name": "LaundryUK Staff (admin + kasir)",
             "request": "launch",
-            "type": "dart"
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "emulator-5554",
+            "toolArgs": [
+                "--flavor",
+                "staff",
+                "--dart-define=APP_AUDIENCE=staff"
+            ]
+        },
+        {
+            "name": "LaundryUK User",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "emulator-5554",
+            "toolArgs": [
+                "--flavor",
+                "user",
+                "--dart-define=APP_AUDIENCE=user"
+            ]
         },
         {
             "name": "sqllitemobile (profile mode)",

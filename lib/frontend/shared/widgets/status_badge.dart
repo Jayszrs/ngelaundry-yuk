@@ -11,6 +11,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (label) {
       'Lunas' || 'Selesai' || 'Siap Diambil' => AppColors.successGreen,
+      'Menunggu Jemput' => AppColors.primaryBlue,
       'DP' ||
       'Proses Cuci' ||
       'Proses Kering' ||

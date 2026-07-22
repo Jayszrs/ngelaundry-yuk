@@ -28,6 +28,21 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "LaundryUK Staff"
+    }
+
+    flavorDimensions += "audience"
+    productFlavors {
+        create("staff") {
+            dimension = "audience"
+            applicationIdSuffix = ".staff"
+            manifestPlaceholders["appLabel"] = "LaundryUK Staff"
+        }
+        create("user") {
+            dimension = "audience"
+            applicationIdSuffix = ".user"
+            manifestPlaceholders["appLabel"] = "LaundryUK User"
+        }
     }
 
     buildTypes {

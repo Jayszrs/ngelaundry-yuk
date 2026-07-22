@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../backend/database/app_database.dart';
-import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../shared/widgets/brand_logo.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -38,15 +38,12 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.local_laundry_service,
-              size: 68,
-              color: AppColors.darkBlue,
+              Icons.water_drop_rounded,
+              size: 42,
+              color: AppColors.primaryBlue,
             ),
-            SizedBox(height: 16),
-            Text(
-              AppConstants.appName,
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-            ),
+            SizedBox(height: 10),
+            BrandLogo(width: 250),
             SizedBox(height: 12),
             CircularProgressIndicator(),
           ],

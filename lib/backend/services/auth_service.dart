@@ -18,6 +18,7 @@ class AuthService extends ChangeNotifier {
   String? get error => _error;
   bool get isAdmin => _currentUser?.role == AppConstants.adminRole;
   bool get isCashier => _currentUser?.role == AppConstants.cashierRole;
+  bool get isUser => _currentUser?.role == AppConstants.userRole;
 
   Future<bool> login(String username, String password) async {
     _loading = true;

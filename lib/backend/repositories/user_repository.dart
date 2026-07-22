@@ -10,8 +10,9 @@ class UserRepository {
     final db = await AppDatabase.instance.database;
     final rows = await db.query(
       'users',
-      where: 'role = ?',
-      whereArgs: [AppConstants.cashierRole],
+      where:
+          'role IN (${AppConstants.operationalRoles.map((_) => '?').join(', ')})',
+      whereArgs: AppConstants.operationalRoles,
       orderBy: 'created_at DESC',
     );
     return rows.map(UserModel.fromMap).toList();
@@ -29,10 +30,25 @@ class UserRepository {
     return UserModel.fromMap(rows.first);
   }
 
+  Future<int?> firstActiveCashierId() async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query(
+      'users',
+      columns: ['id'],
+      where: 'role = ? AND is_active = 1',
+      whereArgs: [AppConstants.cashierRole],
+      orderBy: 'id ASC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return rows.first['id'] as int?;
+  }
+
   Future<int> saveCashier({
     int? id,
     required String name,
     required String username,
+    String role = AppConstants.cashierRole,
     String? password,
     bool isActive = true,
   }) async {
@@ -41,7 +57,7 @@ class UserRepository {
     final data = {
       'name': name.trim(),
       'username': username.trim(),
-      'role': AppConstants.cashierRole,
+      'role': role,
       'is_active': isActive ? 1 : 0,
       'updated_at': now,
     };

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../backend/services/auth_service.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_variant.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/validators.dart';
 import '../admin/admin_dashboard_screen.dart';
@@ -10,6 +11,10 @@ import '../shared/navigation/cashier_bottom_nav.dart';
 import '../shared/widgets/app_button.dart';
 import '../shared/widgets/app_card.dart';
 import '../shared/widgets/app_text_field.dart';
+import '../shared/widgets/brand_logo.dart';
+import '../user/user_home_screen.dart';
+
+enum _LoginMode { staff, user }
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,14 +27,32 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _username = TextEditingController(text: 'admin');
-  final _password = TextEditingController(text: 'admin123');
+  final _username = TextEditingController(
+    text: AppVariant.isUserApp ? 'user' : 'admin',
+  );
+  final _password = TextEditingController(
+    text: AppVariant.isUserApp ? 'user123' : 'admin123',
+  );
+  _LoginMode _mode = AppVariant.isUserApp ? _LoginMode.user : _LoginMode.staff;
 
   @override
   void dispose() {
     _username.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _setMode(_LoginMode value) {
+    setState(() {
+      _mode = value;
+      if (value == _LoginMode.user) {
+        _username.text = 'user';
+        _password.text = 'user123';
+      } else {
+        _username.text = 'admin';
+        _password.text = 'admin123';
+      }
+    });
   }
 
   Future<void> _login() async {
@@ -43,9 +66,29 @@ class _LoginScreenState extends State<LoginScreen> {
       ).showSnackBar(SnackBar(content: Text(auth.error ?? 'Login gagal')));
       return;
     }
-    final destination = auth.currentUser?.role == AppConstants.adminRole
-        ? const AdminDashboardScreen()
-        : const CashierHome();
+    final role = auth.currentUser?.role;
+    final wrongApp =
+        (AppVariant.isUserApp && role != AppConstants.userRole) ||
+        (AppVariant.isStaffApp && role == AppConstants.userRole);
+    if (wrongApp) {
+      await auth.logout();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppVariant.isUserApp
+                ? 'Aplikasi ini khusus user.'
+                : 'Aplikasi ini khusus admin dan kasir.',
+          ),
+        ),
+      );
+      return;
+    }
+    final destination = switch (auth.currentUser?.role) {
+      AppConstants.adminRole => const AdminDashboardScreen(),
+      AppConstants.userRole => const UserHomeScreen(),
+      _ => const CashierHome(),
+    };
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => destination),
@@ -56,8 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
+    final isUser = _mode == _LoginMode.user;
     return Scaffold(
-      backgroundColor: AppColors.softBlue,
+      backgroundColor: isUser ? AppColors.softBlue : AppColors.purpleSoft,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -65,31 +109,55 @@ class _LoginScreenState extends State<LoginScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 430),
               child: AppCard(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(22),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Icon(
-                        Icons.local_laundry_service,
-                        color: AppColors.primaryBlue,
-                        size: 54,
-                      ),
-                      const SizedBox(height: 12),
+                      const Center(child: BrandLogo(width: 250)),
+                      const SizedBox(height: 14),
+                      if (AppVariant.isStaffApp)
+                        SegmentedButton<_LoginMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: _LoginMode.staff,
+                              label: Text('Staf'),
+                              icon: Icon(Icons.badge_outlined),
+                            ),
+                          ],
+                          selected: {_mode},
+                          onSelectionChanged: (value) => _setMode(value.single),
+                        )
+                      else
+                        SegmentedButton<_LoginMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: _LoginMode.user,
+                              label: Text('User'),
+                              icon: Icon(Icons.home_outlined),
+                            ),
+                          ],
+                          selected: {_mode},
+                          onSelectionChanged: (value) => _setMode(value.single),
+                        ),
+                      const SizedBox(height: 18),
                       Text(
-                        AppConstants.appName,
+                        isUser ? 'Laundry dari rumah' : 'Portal staf laundry',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Sistem kasir laundry simple dan profesional',
+                      const SizedBox(height: 6),
+                      Text(
+                        isUser
+                            ? 'Pesan jemput, pantau proses, dan lihat estimasi selesai.'
+                            : 'Kelola order, pembayaran, laporan, dan operasional kasir.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.mutedText),
+                        style: const TextStyle(color: AppColors.mutedText),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 22),
                       AppTextField(
                         controller: _username,
                         label: 'Username',
@@ -106,16 +174,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 20),
                       AppButton(
-                        label: 'Login',
-                        icon: Icons.login,
+                        label: isUser ? 'Masuk User' : 'Login Staf',
+                        icon: isUser
+                            ? Icons.local_shipping_outlined
+                            : Icons.login,
                         isLoading: auth.loading,
                         onPressed: _login,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Default admin: admin / admin123\nDefault kasir: kasir / kasir123',
+                      Text(
+                        isUser
+                            ? 'Default user: user / user123'
+                            : 'Default admin: admin / admin123\nDefault kasir: kasir / kasir123',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.mutedText,
                         ),

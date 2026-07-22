@@ -147,16 +147,30 @@ class OrderRepository {
 
   Future<List<Map<String, Object?>>> orderRowsWithNames({
     int? cashierId,
+    int? customerUserId,
   }) async {
     final db = await AppDatabase.instance.database;
-    final where = cashierId == null ? '' : 'WHERE o.cashier_id = ?';
+    final clauses = <String>[];
+    final args = <Object?>[];
+    if (cashierId != null) {
+      clauses.add('o.cashier_id = ?');
+      args.add(cashierId);
+    }
+    if (customerUserId != null) {
+      clauses.add('c.user_id = ?');
+      args.add(customerUserId);
+    }
+    final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
     return db.rawQuery('''
-SELECT o.*, c.name AS customer_name, u.name AS cashier_name
+SELECT o.*,
+       c.name AS customer_name,
+       c.user_id AS customer_user_id,
+       u.name AS cashier_name
 FROM laundry_orders o
 LEFT JOIN customers c ON c.id = o.customer_id
 LEFT JOIN users u ON u.id = o.cashier_id
 $where
 ORDER BY o.created_at DESC
-''', cashierId == null ? null : [cashierId]);
+''', args.isEmpty ? null : args);
   }
 }

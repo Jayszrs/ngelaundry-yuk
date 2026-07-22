@@ -1,6 +1,7 @@
 class CustomerModel {
   const CustomerModel({
     this.id,
+    this.userId,
     required this.name,
     this.phone = '',
     this.address = '',
@@ -10,6 +11,7 @@ class CustomerModel {
   });
 
   final int? id;
+  final int? userId;
   final String name;
   final String phone;
   final String address;
@@ -19,6 +21,7 @@ class CustomerModel {
 
   factory CustomerModel.fromMap(Map<String, Object?> map) => CustomerModel(
     id: map['id'] as int?,
+    userId: map['user_id'] as int?,
     name: map['name'] as String? ?? '',
     phone: map['phone'] as String? ?? '',
     address: map['address'] as String? ?? '',
@@ -31,6 +34,7 @@ class CustomerModel {
 
   Map<String, Object?> toMap() => {
     'id': id,
+    'user_id': userId,
     'name': name,
     'phone': phone,
     'address': address,

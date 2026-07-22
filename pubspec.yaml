@@ -72,6 +72,8 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/logo.png
+    - assets/logo_full.png
     - assets/fonts/
 
   # Place Jakarta Sans .ttf files in assets/fonts/ to enable the custom family.

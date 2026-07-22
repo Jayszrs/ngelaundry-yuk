@@ -14,6 +14,7 @@ CREATE TABLE users (
   static const customers = '''
 CREATE TABLE customers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
   name TEXT,
   phone TEXT,
   address TEXT,

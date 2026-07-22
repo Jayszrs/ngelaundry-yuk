@@ -78,6 +78,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             customer?.name ?? '-',
                             style: const TextStyle(color: AppColors.mutedText),
                           ),
+                          if ((customer?.phone ?? '').isNotEmpty)
+                            Text(
+                              'HP: ${customer!.phone}',
+                              style: const TextStyle(
+                                color: AppColors.mutedText,
+                              ),
+                            ),
+                          if ((customer?.address ?? '').isNotEmpty)
+                            Text(
+                              'Alamat: ${customer!.address}',
+                              style: const TextStyle(
+                                color: AppColors.mutedText,
+                              ),
+                            ),
                           Text(
                             'Dibuat: ${DateFormatter.dateTime(order.createdAt)}',
                             style: const TextStyle(color: AppColors.mutedText),
@@ -105,6 +119,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                     ),
                     const SizedBox(height: 12),
+                    if (order.notes.isNotEmpty) ...[
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Catatan jemput',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(order.notes),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -5,6 +5,7 @@ import '../../backend/models/user_model.dart';
 import '../../backend/repositories/audit_log_repository.dart';
 import '../../backend/repositories/user_repository.dart';
 import '../../backend/services/auth_service.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../shared/navigation/admin_navigation.dart';
 import '../shared/widgets/app_text_field.dart';
@@ -25,12 +26,15 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
     final username = TextEditingController(text: cashier?.username ?? '');
     final password = TextEditingController();
     var active = cashier?.isActive ?? true;
+    var role = AppConstants.operationalRoles.contains(cashier?.role)
+        ? cashier!.role
+        : AppConstants.cashierRole;
     final formKey = GlobalKey<FormState>();
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(cashier == null ? 'Tambah Kasir' : 'Edit Kasir'),
+          title: Text(cashier == null ? 'Tambah User' : 'Edit User'),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -58,6 +62,25 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
                         : 'Password baru opsional',
                     obscureText: true,
                   ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: role,
+                    decoration: const InputDecoration(labelText: 'Role'),
+                    items: AppConstants.operationalRoles
+                        .map(
+                          (value) => DropdownMenuItem(
+                            value: value,
+                            child: Text(
+                              AppConstants.roleLabels[value] ?? value,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setDialogState(() => role = value);
+                    },
+                  ),
                   SwitchListTile(
                     value: active,
                     onChanged: (value) => setDialogState(() => active = value),
@@ -80,12 +103,13 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
                   id: cashier?.id,
                   name: name.text,
                   username: username.text,
+                  role: role,
                   password: password.text.isEmpty ? null : password.text,
                   isActive: active,
                 );
                 await AuditLogRepository().log(
                   context.read<AuthService>().currentUser,
-                  cashier == null ? 'Membuat kasir' : 'Mengubah kasir',
+                  cashier == null ? 'Membuat user' : 'Mengubah user',
                   username.text,
                 );
                 if (dialogContext.mounted) Navigator.pop(dialogContext, true);
@@ -105,7 +129,7 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
   @override
   Widget build(BuildContext context) {
     return AdminScaffold(
-      title: 'Kelola Kasir',
+      title: 'Kelola User',
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
@@ -128,7 +152,7 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
-                  '@${cashier.username}',
+                  '@${cashier.username} - ${AppConstants.roleLabels[cashier.role] ?? cashier.role}',
                   style: const TextStyle(color: AppColors.mutedText),
                 ),
                 trailing: Wrap(

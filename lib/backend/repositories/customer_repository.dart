@@ -26,6 +26,18 @@ class CustomerRepository {
     return CustomerModel.fromMap(rows.first);
   }
 
+  Future<CustomerModel?> findByUserId(int userId) async {
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query(
+      'customers',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return CustomerModel.fromMap(rows.first);
+  }
+
   Future<int> save(CustomerModel customer) async {
     final db = await AppDatabase.instance.database;
     if (customer.id == null) {

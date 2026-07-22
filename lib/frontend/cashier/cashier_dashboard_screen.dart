@@ -39,7 +39,7 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Buat order, catat pembayaran, dan pantau laundry hari ini.',
+            'Pantau request jemput, buat order, dan proses pembayaran hari ini.',
             style: TextStyle(color: AppColors.mutedText),
           ),
           const SizedBox(height: 16),
@@ -52,7 +52,7 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
                 runSpacing: 12,
                 children: [
                   _MiniStat(
-                    'Order hari ini',
+                    'Order masuk',
                     '${data['total_order'] ?? 0}',
                     Icons.receipt_outlined,
                   ),
@@ -90,8 +90,8 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
                 const CreateOrderScreen(showAppBar: true),
               ),
               _Action(
-                'Cari Order',
-                Icons.search_outlined,
+                'Request Jemput',
+                Icons.local_shipping_outlined,
                 const OrderHistoryScreen(showAppBar: true),
               ),
               _Action(

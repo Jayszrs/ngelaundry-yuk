@@ -93,7 +93,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               crossAxisSpacing: 12,
               children: [
                 _Shortcut(
-                  'Kelola Kasir',
+                  'Kelola User',
                   Icons.people_alt_outlined,
                   const ManageCashierScreen(),
                 ),

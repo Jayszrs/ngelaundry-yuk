@@ -50,7 +50,7 @@ class _AdminOrderListScreenState extends State<AdminOrderListScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
-                  '${row['customer_name'] ?? '-'} - Kasir: ${row['cashier_name'] ?? '-'}',
+                  '${row['customer_name'] ?? '-'} - ${row['customer_user_id'] == null ? 'Input kasir' : 'User App'} - Kasir: ${row['cashier_name'] ?? '-'}',
                   style: const TextStyle(color: AppColors.mutedText),
                 ),
                 trailing: Column(

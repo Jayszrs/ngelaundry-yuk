@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Locally exported APKs are too large for normal GitHub pushes.
+/dist/apk/

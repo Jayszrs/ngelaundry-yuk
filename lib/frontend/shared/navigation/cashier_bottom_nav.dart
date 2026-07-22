@@ -28,7 +28,7 @@ class _CashierHomeState extends State<CashierHome> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kasir Laundry'),
+        title: const Text('Kasir LaundryUK'),
         actions: [
           IconButton(
             tooltip: 'Logout',
