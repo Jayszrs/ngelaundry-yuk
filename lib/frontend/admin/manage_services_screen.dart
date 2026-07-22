@@ -138,7 +138,7 @@ class _ManageServicesScreenState extends State<ManageServicesScreen> {
     unit.dispose();
     price.dispose();
     hours.dispose();
-    if (saved == true) setState(() {});
+    if (saved == true && mounted) setState(() {});
   }
 
   @override

@@ -22,29 +22,39 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
       text: category?.description ?? '',
     );
     var active = category?.isActive ?? true;
+    final formKey = GlobalKey<FormState>();
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(category == null ? 'Tambah Kategori' : 'Edit Kategori'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppTextField(controller: name, label: 'Nama kategori'),
-                const SizedBox(height: 12),
-                AppTextField(
-                  controller: description,
-                  label: 'Deskripsi',
-                  maxLines: 2,
-                ),
-                SwitchListTile(
-                  value: active,
-                  onChanged: (value) => setDialogState(() => active = value),
-                  title: const Text('Kategori aktif'),
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ],
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppTextField(
+                    controller: name,
+                    label: 'Nama kategori',
+                    validator: (value) => (value ?? '').trim().isEmpty
+                        ? 'Nama wajib diisi'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  AppTextField(
+                    controller: description,
+                    label: 'Deskripsi',
+                    maxLines: 2,
+                  ),
+                  SwitchListTile(
+                    value: active,
+                    onChanged: (value) => setDialogState(() => active = value),
+                    title: const Text('Kategori aktif'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -54,12 +64,13 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
             ),
             ElevatedButton(
               onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
                 final now = DateTime.now();
                 await _repository.saveCategory(
                   ServiceCategoryModel(
                     id: category?.id,
-                    name: name.text,
-                    description: description.text,
+                    name: name.text.trim(),
+                    description: description.text.trim(),
                     isActive: active,
                     createdAt: category?.createdAt ?? now,
                     updatedAt: now,
@@ -75,7 +86,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     );
     name.dispose();
     description.dispose();
-    if (saved == true) setState(() {});
+    if (saved == true && mounted) setState(() {});
   }
 
   @override

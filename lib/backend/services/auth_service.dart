@@ -46,6 +46,38 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<bool> registerUser({
+    required String name,
+    required String username,
+    required String password,
+  }) async {
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final user = await _authRepository.registerUser(
+        name: name,
+        username: username,
+        password: password,
+      );
+      _currentUser = user;
+      await _auditRepository.log(
+        user,
+        'Register',
+        '${user.name} membuat akun user',
+      );
+      return true;
+    } on Exception catch (e) {
+      _error = e.toString().contains('UNIQUE')
+          ? 'Username sudah dipakai.'
+          : e.toString();
+      return false;
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> logout() async {
     await _auditRepository.log(
       _currentUser,

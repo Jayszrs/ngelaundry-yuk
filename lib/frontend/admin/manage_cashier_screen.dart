@@ -123,7 +123,7 @@ class _ManageCashierScreenState extends State<ManageCashierScreen> {
     name.dispose();
     username.dispose();
     password.dispose();
-    if (saved == true) setState(() {});
+    if (saved == true && mounted) setState(() {});
   }
 
   @override
